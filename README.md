@@ -31,6 +31,10 @@ In an interactive session, `/skills` lists `static-skills:hello-static`, `static
 
 `node mcp.mjs <folder>` serves a local build (`docs`) instead of the Pages site. Point it at your own site to serve your own skills.
 
+## just
+
+`just` lists recipes: `build`, `test`, `test-live`, `serve`, `mcp-add`, `new <name>`, `deploy`, `status`, `verify-get`.
+
 ## Test
 
 ```sh
