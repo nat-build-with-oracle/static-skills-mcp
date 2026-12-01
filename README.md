@@ -86,6 +86,13 @@ GitHub Pages answers GET only. POST returns 405, so it cannot be a remote (Strea
   - `directoryRead` works, an unknown skill returns `-32602`, legacy `initialize` works
   - every digest in the discovery index matches
 - **claude.ai (web, incognito chat)**: asked to use real tools, it fetched `index.json` and listed all 3 skills with digests identical to the build. It fetched `hello-static/SKILL.md`, followed it, and ended with `static skill ok`. It answered the curry questions from `SKILL.md` + `references/paste.md` only. It could not compute sha256 itself: the chat had no code execution, and its fetch tool returns processed text, not raw bytes. It said so instead of guessing a hash.
+- **Codex CLI 0.172** (`codex mcp add static-skills -- node mcp.mjs <Pages URL>`, MCP only, no shell): it called:
+  - `skills_index`: 3 skills
+  - `resources/list`: 3 `skill://` URIs
+  - `resources/read skill://hello-static/SKILL.md`: it followed the skill and ended with `static skill ok`
+  - `skills_read thai-green-curry references/sides/khanom-jeen.md`: it answered in Thai from that file
+
+  In a separate run with shell, it hashed the index files: 3 OK, 0 MISMATCH. Before v0.2 the server had no tools, and Codex aborted startup with `-32601`.
 - **Remote MCP**: `curl -X POST <site>` returns `405`, so the site cannot be a claude.ai custom connector. This is expected for any static host.
 
 ## Add a skill
