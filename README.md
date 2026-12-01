@@ -51,6 +51,16 @@ The test spawns `mcp.mjs` over stdio and checks the server the way a host must:
 
 GitHub Pages answers GET only. POST returns 405, so it cannot be a remote (Streamable HTTP) MCP server. Clients that only take a remote connector URL (claude.ai custom connectors, ChatGPT) cannot use it as MCP. They can still read the GET layer: the discovery index, `llms.txt` and the raw files, all checked by sha256. A remote MCP would need a small stateless function in front of the same files, and that is a backend.
 
+## Proof (2026-12-01)
+
+- **Claude Code / any stdio MCP client**: `node test.mjs https://nat-build-with-oracle.github.io/static-skills-mcp/` passed every check against live Pages:
+  - 3 skills, 7 files, 3,231 bytes
+  - every sha256 and size matches both the MCP entry and the static file
+  - `directoryRead` works, an unknown skill returns `-32602`, legacy `initialize` works
+  - every digest in the discovery index matches
+- **claude.ai (web, incognito chat)**: asked to use real tools, it fetched `index.json` and listed all 3 skills with digests identical to the build. It fetched `hello-static/SKILL.md`, followed it, and ended with `static skill ok`. It answered the curry questions from `SKILL.md` + `references/paste.md` only. It could not compute sha256 itself: the chat had no code execution, and its fetch tool returns processed text, not raw bytes. It said so instead of guessing a hash.
+- **Remote MCP**: `curl -X POST <site>` returns `405`, so the site cannot be a claude.ai custom connector. This is expected for any static host.
+
 ## Add a skill
 
 Make `skills/<name>/SKILL.md` with frontmatter `name: <name>` (it must equal the folder name) and `description:`. Add any supporting files next to it, run `node build.mjs && node test.mjs`, then commit `docs/`.
