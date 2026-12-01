@@ -1,0 +1,26 @@
+{
+ "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+ "skills": [
+  {
+   "name": "hello-static",
+   "type": "skill-md",
+   "description": "Say hello from a static skills server and explain where this skill came from. Use when the user says \"hello static\", \"test static skills\", or asks whether skills over MCP work from static files.",
+   "url": "../../skills/hello-static/SKILL.md",
+   "digest": "sha256:6488d703ec981b744137319a1a29971fbb4015683760c4db1c2d829c2438210d"
+  },
+  {
+   "name": "sha256-verify",
+   "type": "archive",
+   "description": "Verify that skill files fetched from a static host match the sha256 digests in the agent-skills discovery index. Use when the user asks to verify, check integrity, or prove a static skill was not changed.",
+   "url": "sha256-verify.tar.gz",
+   "digest": "sha256:373f3fd80f9884f7e3615bf8b14dfbc0271ca8be50abc4e24774e0a8fb2fbc37"
+  },
+  {
+   "name": "thai-green-curry",
+   "type": "archive",
+   "description": "Cook Thai green curry (แกงเขียวหวาน) at home, with paste, steps and side dishes. Use when the user asks how to cook green curry, แกงเขียวหวาน, or what to serve with it.",
+   "url": "thai-green-curry.tar.gz",
+   "digest": "sha256:bad5c8d5c9509e5f8bca8e6d0e8f3cd2692b87c3e1019ae15de498225af0a47a"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "": [
+  {
+   "name": "hello-static",
+   "kind": "directory"
+  },
+  {
+   "name": "sha256-verify",
+   "kind": "directory"
+  },
+  {
+   "name": "thai-green-curry",
+   "kind": "directory"
+  }
+ ],
+ "hello-static": [
+  {
+   "name": "SKILL.md",
+   "kind": "file"
+  }
+ ],
+ "sha256-verify": [
+  {
+   "name": "SKILL.md",
+   "kind": "file"
+  },
+  {
+   "name": "scripts",
+   "kind": "directory"
+  }
+ ],
+ "sha256-verify/scripts": [
+  {
+   "name": "verify.sh",
+   "kind": "file"
+  }
+ ],
+ "thai-green-curry": [
+  {
+   "name": "SKILL.md",
+   "kind": "file"
+  },
+  {
+   "name": "references",
+   "kind": "directory"
+  }
+ ],
+ "thai-green-curry/references": [
+  {
+   "name": "paste.md",
+   "kind": "file"
+  },
+  {
+   "name": "sides",
+   "kind": "directory"
+  }
+ ],
+ "thai-green-curry/references/sides": [
+  {
+   "name": "khanom-jeen.md",
+   "kind": "file"
+  },
+  {
+   "name": "roti.md",
+   "kind": "file"
+  }
+ ]
+}

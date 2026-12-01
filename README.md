@@ -1,0 +1,58 @@
+# static-skills-mcp
+
+Agent Skills over MCP ([SEP-2640](https://modelcontextprotocol.io/seps/2640-skills-extension), `io.modelcontextprotocol/skills`) served from **static files**. The data sits on GitHub Pages and there is no backend.
+
+Site: https://nat-build-with-oracle.github.io/static-skills-mcp/
+
+```
+skills/<name>/**            source: one folder per skill, SKILL.md + any supporting files
+      │ node build.mjs      one pass, same bytes every build
+      ▼
+docs/  (GitHub Pages, GET only)
+  skills/<name>/**                          the raw files
+  files.json                                the folder tree
+  .well-known/agent-skills/index.json       discovery index 0.2.0, sha256 digests
+  .well-known/agent-skills/<name>.tar.gz    deterministic archive (skills with supporting files)
+  llms.txt  index.html  .nojekyll
+      │
+      ├── plain GET ──────► npx skills add <site>, or any agent that can fetch + sha256
+      └── node mcp.mjs ───► stdio MCP: skills/list, skills/get, resources/read,
+                            resources/directory/read  (official SDK 2.4, SkillsExtension)
+```
+
+## Install in Claude Code
+
+```sh
+git clone https://github.com/nat-build-with-oracle/static-skills-mcp && cd static-skills-mcp && npm install
+claude mcp add -s user static-skills -- node "$PWD/mcp.mjs"
+```
+
+In an interactive session, `/skills` lists `static-skills:hello-static`, `static-skills:sha256-verify` and `static-skills:thai-green-curry`. MCP skills need Claude Code 2.1.331 or later and are not loaded under `claude -p`.
+
+`node mcp.mjs <folder>` serves a local build (`docs`) instead of the Pages site. Point it at your own site to serve your own skills.
+
+## Test
+
+```sh
+node build.mjs && node test.mjs                                                   # local build
+node test.mjs https://nat-build-with-oracle.github.io/static-skills-mcp/          # live Pages
+```
+
+The test spawns `mcp.mjs` over stdio and checks the server the way a host must:
+- every file's sha256 and size against its entry and against the static file
+- SKILL.md frontmatter against the entry
+- a directory read
+- `-32602` for an unknown skill
+- the cache hints
+- a legacy `initialize`
+- every digest in the GET-only discovery index
+
+## What a static host cannot do
+
+GitHub Pages answers GET only. POST returns 405, so it cannot be a remote (Streamable HTTP) MCP server. Clients that only take a remote connector URL (claude.ai custom connectors, ChatGPT) cannot use it as MCP. They can still read the GET layer: the discovery index, `llms.txt` and the raw files, all checked by sha256. A remote MCP would need a small stateless function in front of the same files, and that is a backend.
+
+## Add a skill
+
+Make `skills/<name>/SKILL.md` with frontmatter `name: <name>` (it must equal the folder name) and `description:`. Add any supporting files next to it, run `node build.mjs && node test.mjs`, then commit `docs/`.
+
+MIT

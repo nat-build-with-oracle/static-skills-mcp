@@ -1,0 +1,70 @@
+// node build.mjs [skills dir] [out dir]   (defaults: skills -> docs)
+// Writes a site any GET-only host can serve:
+//   skills/<name>/**                          the raw files
+//   files.json                                the folder tree (what the stdio shim lists)
+//   .well-known/agent-skills/index.json       Agent Skills discovery 0.2.0, sha256 digests
+//   .well-known/agent-skills/<name>.tar.gz    deterministic archive, for skills with more than SKILL.md
+//   llms.txt, index.html, .nojekyll
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, statSync, cpSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+const [src = 'skills', out = 'docs'] = process.argv.slice(2);
+const sha = b => 'sha256:' + createHash('sha256').update(b).digest('hex');
+const walk = d => readdirSync(d).sort().flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
+const front = md => Object.fromEntries([...(md.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '').matchAll(/^(\w[\w-]*):\s*(.*)$/gm)].map(m => [m[1], m[2].trim()]));
+
+// ustar, fixed metadata (mode 0644/0755, uid/gid 0, mtime 0), sorted paths: same bytes every build
+function tar(files) {
+  const blocks = [];
+  for (const [name, data, exec] of files) {
+    const h = Buffer.alloc(512);
+    const put = (s, off, len) => h.write(s, off, len, 'ascii');
+    const oct = (n, len) => n.toString(8).padStart(len - 1, '0') + '\0';
+    put(name, 0, 100); put(oct(exec ? 0o755 : 0o644, 8), 100, 8); put(oct(0, 8), 108, 8); put(oct(0, 8), 116, 8);
+    put(oct(data.length, 12), 124, 12); put(oct(0, 12), 136, 12); put('        ', 148, 8); put('0', 156, 1);
+    put('ustar\0', 257, 6); put('00', 263, 2);
+    let sum = 0; for (const b of h) sum += b; put(sum.toString(8).padStart(6, '0') + '\0 ', 148, 8);
+    blocks.push(h, data, Buffer.alloc((512 - data.length % 512) % 512));
+  }
+  blocks.push(Buffer.alloc(1024));
+  return gzipSync(Buffer.concat(blocks), { level: 9 });   // node's gzip header has mtime 0: same input, same bytes
+}
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(join(out, '.well-known/agent-skills'), { recursive: true });
+cpSync(src, join(out, 'skills'), { recursive: true });
+const tree = {};
+for (const f of walk(join(out, 'skills'))) {
+  const parts = relative(join(out, 'skills'), f).split('/');
+  for (let i = 0; i < parts.length; i++) {
+    const dir = parts.slice(0, i).join('/'); (tree[dir] ??= {})[parts[i]] = i === parts.length - 1 ? 'file' : 'directory';
+  }
+}
+writeFileSync(join(out, 'files.json'), JSON.stringify(Object.fromEntries(Object.entries(tree).sort().map(([d, e]) => [d, Object.entries(e).sort().map(([name, kind]) => ({ name, kind }))])), null, 1));
+
+const index = { $schema: 'https://schemas.agentskills.io/discovery/0.2.0/schema.json', skills: [] };
+const rows = [];
+for (const name of readdirSync(src).sort()) {
+  const dir = join(src, name); if (!statSync(dir).isDirectory()) continue;
+  const md = readFileSync(join(dir, 'SKILL.md')); const fm = front(md.toString());
+  if (fm.name !== name) throw new Error(`${name}: frontmatter name is "${fm.name}"`);
+  const files = walk(dir);
+  if (files.length === 1) {
+    index.skills.push({ name, type: 'skill-md', description: fm.description, url: `../../skills/${name}/SKILL.md`, digest: sha(md) });
+  } else {
+    const gz = tar(files.map(f => [relative(dir, f), readFileSync(f), (statSync(f).mode & 0o111) !== 0]));
+    writeFileSync(join(out, '.well-known/agent-skills', `${name}.tar.gz`), gz);
+    index.skills.push({ name, type: 'archive', description: fm.description, url: `${name}.tar.gz`, digest: sha(gz) });
+  }
+  rows.push({ name, description: fm.description, files: files.map(f => relative(dir, f)) });
+}
+writeFileSync(join(out, '.well-known/agent-skills/index.json'), JSON.stringify(index, null, 1));
+writeFileSync(join(out, '.nojekyll'), '');
+const site = 'https://nat-build-with-oracle.github.io/static-skills-mcp';
+writeFileSync(join(out, 'llms.txt'), `# static-skills-mcp\n\n> Agent Skills served from static files. Discovery index: ${site}/.well-known/agent-skills/index.json (sha256 digests). Each skill's files: ${site}/skills/<name>/...\n\n## Skills\n\n` +
+  rows.map(r => `- [${r.name}](${site}/skills/${r.name}/SKILL.md): ${r.description}`).join('\n') + '\n');
+writeFileSync(join(out, 'index.html'), `<!doctype html><meta charset=utf-8><title>static-skills-mcp</title><h1>static-skills-mcp</h1><p>Agent Skills over MCP from static files. <a href=.well-known/agent-skills/index.json>discovery index</a> · <a href=llms.txt>llms.txt</a> · <a href=files.json>files.json</a> · <a href=https://github.com/nat-build-with-oracle/static-skills-mcp>source</a><ul>` +
+  rows.map(r => `<li><a href=skills/${r.name}/SKILL.md>${r.name}</a>: ${r.description.replace(/</g, '&lt;')} (${r.files.length} files)`).join('') + '</ul>');
+console.log(`${rows.length} skills, ${rows.reduce((n, r) => n + r.files.length, 0)} files -> ${out}/`);
+for (const s of index.skills) console.log(`  ${s.type.padEnd(8)} ${s.name.padEnd(18)} ${s.digest.slice(0, 23)}…`);

@@ -1,0 +1,10 @@
+{
+  "name": "static-skills-mcp",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "description": "Agent Skills over MCP (SEP-2640) from static files on GitHub Pages: no backend.",
+  "bin": { "static-skills-mcp": "mcp.mjs" },
+  "scripts": { "build": "node build.mjs", "test": "node test.mjs" },
+  "dependencies": { "@modelcontextprotocol/server": "^2.4.0" }
+}

@@ -1,0 +1,9 @@
+# static-skills-mcp
+
+> Agent Skills served from static files. Discovery index: https://nat-build-with-oracle.github.io/static-skills-mcp/.well-known/agent-skills/index.json (sha256 digests). Each skill's files: https://nat-build-with-oracle.github.io/static-skills-mcp/skills/<name>/...
+
+## Skills
+
+- [hello-static](https://nat-build-with-oracle.github.io/static-skills-mcp/skills/hello-static/SKILL.md): Say hello from a static skills server and explain where this skill came from. Use when the user says "hello static", "test static skills", or asks whether skills over MCP work from static files.
+- [sha256-verify](https://nat-build-with-oracle.github.io/static-skills-mcp/skills/sha256-verify/SKILL.md): Verify that skill files fetched from a static host match the sha256 digests in the agent-skills discovery index. Use when the user asks to verify, check integrity, or prove a static skill was not changed.
+- [thai-green-curry](https://nat-build-with-oracle.github.io/static-skills-mcp/skills/thai-green-curry/SKILL.md): Cook Thai green curry (แกงเขียวหวาน) at home, with paste, steps and side dishes. Use when the user asks how to cook green curry, แกงเขียวหวาน, or what to serve with it.
