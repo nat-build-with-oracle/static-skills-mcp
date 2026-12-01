@@ -99,6 +99,12 @@ GitHub Pages answers GET only. POST returns 405, so it cannot be a remote (Strea
   - `skills_read thai-green-curry references/sides/khanom-jeen.md`: it answered in Thai from that file
 
   In a separate run with shell, it hashed the index files: 3 OK, 0 MISMATCH. Before v0.2 the server had no tools, and Codex aborted startup with `-32601`.
+- **claude.ai with the `static-mcp` skill** (uploaded under Plugins > Add > Upload plugin, shown as "Static mcp, By you, v1, Only adds instructions for Claude"): the chat panel shows `Skills: static-mcp`. Claude followed the MCP flow over GET:
+  - `api/index.json` -> `api/skills/list.json` -> `api/skills/get/thai-green-curry.json`
+  - then `SKILL.md` and `references/sides/khanom-jeen.md`
+  - it answered in Thai from those files only
+
+  It did not hash the files. Its sandbox shell got 403 from the egress proxy for this domain, and web fetch returns text, not raw bytes. It said so and listed the digests it could not check. Allowing the domain in Settings > Capabilities > Allowed websites should let it hash; this is not yet tested.
 - **Remote MCP**: `curl -X POST <site>` returns `405`, so the site cannot be a claude.ai custom connector. This is expected for any static host.
 
 ## Add a skill
