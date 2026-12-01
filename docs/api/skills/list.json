@@ -1,0 +1,69 @@
+{
+ "skills": [
+  {
+   "uri": "skill://hello-static/SKILL.md",
+   "frontmatter": {
+    "name": "hello-static",
+    "description": "Say hello from a static skills server and explain where this skill came from. Use when the user says \"hello static\", \"test static skills\", or asks whether skills over MCP work from static files."
+   },
+   "resources": [
+    {
+     "uri": "skill://hello-static/SKILL.md",
+     "digest": "sha256:6488d703ec981b744137319a1a29971fbb4015683760c4db1c2d829c2438210d",
+     "size": 659
+    }
+   ]
+  },
+  {
+   "uri": "skill://sha256-verify/SKILL.md",
+   "frontmatter": {
+    "name": "sha256-verify",
+    "description": "Verify that skill files fetched from a static host match the sha256 digests in the agent-skills discovery index. Use when the user asks to verify, check integrity, or prove a static skill was not changed."
+   },
+   "resources": [
+    {
+     "uri": "skill://sha256-verify/SKILL.md",
+     "digest": "sha256:500e4138e4880f8b2f79baf0890aaf20738e4926a46aae1e15d44edb56c87188",
+     "size": 668
+    },
+    {
+     "uri": "skill://sha256-verify/scripts/verify.sh",
+     "digest": "sha256:6f74624eaf5cfa13a1a3be8afd28711154d2c423b1a550ec843990031ca03053",
+     "size": 564
+    }
+   ]
+  },
+  {
+   "uri": "skill://thai-green-curry/SKILL.md",
+   "frontmatter": {
+    "name": "thai-green-curry",
+    "description": "Cook Thai green curry (แกงเขียวหวาน) at home, with paste, steps and side dishes. Use when the user asks how to cook green curry, แกงเขียวหวาน, or what to serve with it."
+   },
+   "resources": [
+    {
+     "uri": "skill://thai-green-curry/SKILL.md",
+     "digest": "sha256:d4bb4235d202039d74b8def02a700c23660794fc2044fb663d5db761fe10371b",
+     "size": 796
+    },
+    {
+     "uri": "skill://thai-green-curry/references/paste.md",
+     "digest": "sha256:927ab7aca8ec5500aba4afb0baeee802af366c542a79d19447a6ffaaf95a493f",
+     "size": 372
+    },
+    {
+     "uri": "skill://thai-green-curry/references/sides/khanom-jeen.md",
+     "digest": "sha256:ab7c1bf5be4e5b98cdec6c6d4514a7131231b671a97881396319c0f9c87aafc2",
+     "size": 104
+    },
+    {
+     "uri": "skill://thai-green-curry/references/sides/roti.md",
+     "digest": "sha256:dde0b3365d57f748c71562c76174fa93fdad5e6c2fe43c1654eaa626fbd69d47",
+     "size": 68
+    }
+   ]
+  }
+ ],
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

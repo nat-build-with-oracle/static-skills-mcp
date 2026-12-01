@@ -68,3 +68,37 @@ writeFileSync(join(out, 'index.html'), `<!doctype html><meta charset=utf-8><titl
   rows.map(r => `<li><a href=skills/${r.name}/SKILL.md>${r.name}</a>: ${r.description.replace(/</g, '&lt;')} (${r.files.length} files)`).join('') + '</ul>');
 console.log(`${rows.length} skills, ${rows.reduce((n, r) => n + r.files.length, 0)} files -> ${out}/`);
 for (const s of index.skills) console.log(`  ${s.type.padEnd(8)} ${s.name.padEnd(18)} ${s.digest.slice(0, 23)}…`);
+
+// Static API: every MCP answer that depends only on its URI, precomputed as a JSON file.
+// GET <site>/api/... returns the same `result` object the stdio server sends (test.mjs checks they are equal).
+//   api/index.json                         the map: method -> URL pattern
+//   api/skills/list.json                   skills/list result
+//   api/skills/get/<name>.json             skills/get result
+//   api/resources/directory/<path>.json    resources/directory/read result, one per folder
+const { skillEntry } = await import('@modelcontextprotocol/server/ext/skills');
+const api = join(out, 'api'); const cache = { ttlMs: 300000, cacheScope: 'public' };
+const put = (p, o) => { mkdirSync(join(api, p, '..'), { recursive: true }); writeFileSync(join(api, p), JSON.stringify(o, null, 1)); };
+const entries = [];
+for (const r of rows) {
+  const e = await skillEntry(r.name, Object.fromEntries(r.files.map(f => [f, readFileSync(join(src, r.name, f))])));
+  entries.push(e); put(`skills/get/${r.name}.json`, { skill: e, ...cache, resultType: 'complete' });
+}
+put('skills/list.json', { skills: entries, ...cache, resultType: 'complete' });
+const mime = n => n.endsWith('.md') ? 'text/markdown' : n.endsWith('.sh') ? 'application/x-sh' : 'application/octet-stream';
+for (const [dir, kids] of Object.entries(tree).sort()) {
+  if (!dir) continue;                                          // the root lists skills, not a skill folder
+  put(`resources/directory/${dir}.json`, { resources: Object.entries(kids).sort().map(([name, kind]) => kind === 'directory'
+    ? { uri: `skill://${dir}/${name}`, name, mimeType: 'inode/directory' }
+    : { uri: `skill://${dir}/${name}`, name, mimeType: mime(name), size: statSync(join(src, dir, name)).size }), ...cache, resultType: 'complete' });
+}
+put('index.json', {
+  about: 'MCP Skills extension (SEP-2640) answers, precomputed. Each file is the JSON-RPC `result` for that request.',
+  methods: {
+    'skills/list': 'api/skills/list.json',
+    'skills/get': 'api/skills/get/{name}.json   (uri skill://{name}/SKILL.md)',
+    'resources/read': 'skills/{path}   (uri skill://{path}; raw bytes, check digest + size from skills/get)',
+    'resources/directory/read': 'api/resources/directory/{path}.json   (uri skill://{path})',
+  },
+  ...cache,
+});
+console.log(`static api: ${entries.length} skills/get, ${Object.keys(tree).filter(Boolean).length} directory reads -> ${out}/api/`);

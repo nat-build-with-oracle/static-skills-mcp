@@ -51,6 +51,23 @@ try {
   assert.deepEqual(dir.resources.map(r => [r.name, r.mimeType ?? '']), [['paste.md', 'text/markdown'], ['sides', 'inode/directory']]);
   ok('resources/directory/read: references/ -> paste.md + sides/ (inode/directory)');
 
+  // static API: each precomputed file must equal the live MCP result (minus _meta)
+  const strip = o => { const { _meta, ...r } = o; return r; };
+  const getJ = async path => JSON.parse(remote ? await (await fetch(new URL(path, base))).text() : readFileSync(base + path, 'utf8'));
+  assert.deepEqual(await getJ('api/skills/list.json'), strip(l)); let napi = 1;
+  for (const s of l.skills) { const nm = s.frontmatter.name; assert.deepEqual(await getJ(`api/skills/get/${nm}.json`), strip((await rpc('skills/get', { uri: s.uri })).result)); napi++; }
+  for (const d of ['thai-green-curry', 'thai-green-curry/references', 'thai-green-curry/references/sides', 'sha256-verify/scripts', 'hello-static']) {
+    assert.deepEqual(await getJ(`api/resources/directory/${d}.json`), strip((await rpc('resources/directory/read', { uri: `skill://${d}` })).result), d); napi++; }
+  ok(`static api: ${napi} JSON files under api/ deep-equal the result objects the MCP server returns`);
+
+  const tl = (await rpc('tools/list')).result.tools;
+  assert.deepEqual(tl.map(t => t.name).sort(), ['skills_index', 'skills_read']); assert.ok(tl.every(t => t.annotations.readOnlyHint));
+  const rd = (await rpc('tools/call', { name: 'skills_read', arguments: { skill: 'thai-green-curry', path: 'references/paste.md' } })).result;
+  assert.match(rd.content[0].text, /Green curry paste/);
+  const esc = (await rpc('tools/call', { name: 'skills_read', arguments: { skill: 'x', path: '../../files.json' } })).result;
+  assert.equal(esc.isError, true);
+  ok('tools/list: skills_index + skills_read, readOnlyHint; skills_read returns paste.md, refuses ../');
+
   const bad = await rpc('skills/get', { uri: 'skill://nope/SKILL.md' });
   assert.equal(bad.error.code, -32602); ok('skills/get unknown uri -> -32602');
 

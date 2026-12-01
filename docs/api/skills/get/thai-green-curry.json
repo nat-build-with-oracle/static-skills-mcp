@@ -1,0 +1,34 @@
+{
+ "skill": {
+  "uri": "skill://thai-green-curry/SKILL.md",
+  "frontmatter": {
+   "name": "thai-green-curry",
+   "description": "Cook Thai green curry (แกงเขียวหวาน) at home, with paste, steps and side dishes. Use when the user asks how to cook green curry, แกงเขียวหวาน, or what to serve with it."
+  },
+  "resources": [
+   {
+    "uri": "skill://thai-green-curry/SKILL.md",
+    "digest": "sha256:d4bb4235d202039d74b8def02a700c23660794fc2044fb663d5db761fe10371b",
+    "size": 796
+   },
+   {
+    "uri": "skill://thai-green-curry/references/paste.md",
+    "digest": "sha256:927ab7aca8ec5500aba4afb0baeee802af366c542a79d19447a6ffaaf95a493f",
+    "size": 372
+   },
+   {
+    "uri": "skill://thai-green-curry/references/sides/khanom-jeen.md",
+    "digest": "sha256:ab7c1bf5be4e5b98cdec6c6d4514a7131231b671a97881396319c0f9c87aafc2",
+    "size": 104
+   },
+   {
+    "uri": "skill://thai-green-curry/references/sides/roti.md",
+    "digest": "sha256:dde0b3365d57f748c71562c76174fa93fdad5e6c2fe43c1654eaa626fbd69d47",
+    "size": 68
+   }
+  ]
+ },
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

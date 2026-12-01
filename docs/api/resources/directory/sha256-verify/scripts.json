@@ -1,0 +1,13 @@
+{
+ "resources": [
+  {
+   "uri": "skill://sha256-verify/scripts/verify.sh",
+   "name": "verify.sh",
+   "mimeType": "application/x-sh",
+   "size": 564
+  }
+ ],
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

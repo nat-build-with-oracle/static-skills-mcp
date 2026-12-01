@@ -1,0 +1,19 @@
+{
+ "skill": {
+  "uri": "skill://hello-static/SKILL.md",
+  "frontmatter": {
+   "name": "hello-static",
+   "description": "Say hello from a static skills server and explain where this skill came from. Use when the user says \"hello static\", \"test static skills\", or asks whether skills over MCP work from static files."
+  },
+  "resources": [
+   {
+    "uri": "skill://hello-static/SKILL.md",
+    "digest": "sha256:6488d703ec981b744137319a1a29971fbb4015683760c4db1c2d829c2438210d",
+    "size": 659
+   }
+  ]
+ },
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

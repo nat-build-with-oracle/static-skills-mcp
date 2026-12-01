@@ -1,0 +1,11 @@
+{
+ "about": "MCP Skills extension (SEP-2640) answers, precomputed. Each file is the JSON-RPC `result` for that request.",
+ "methods": {
+  "skills/list": "api/skills/list.json",
+  "skills/get": "api/skills/get/{name}.json   (uri skill://{name}/SKILL.md)",
+  "resources/read": "skills/{path}   (uri skill://{path}; raw bytes, check digest + size from skills/get)",
+  "resources/directory/read": "api/resources/directory/{path}.json   (uri skill://{path})"
+ },
+ "ttlMs": 300000,
+ "cacheScope": "public"
+}

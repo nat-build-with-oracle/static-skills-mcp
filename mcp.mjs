@@ -8,6 +8,7 @@ console.log = console.error;                                   // stdout carries
 import { McpServer } from '@modelcontextprotocol/server';
 import { serveStdio } from '@modelcontextprotocol/server/stdio';
 import { SkillsExtension } from '@modelcontextprotocol/server/ext/skills';
+import * as z from 'zod/v4';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
@@ -28,9 +29,29 @@ const files = {
 
 const catalog = await SkillsExtension.load(files, { cacheHint: { ttlMs: 300000, cacheScope: 'public' }, pageSize: 100 });
 const handle = serveStdio(async () => {
-  const server = new McpServer({ name: 'static-skills', version: '0.1.0' },
+  const server = new McpServer({ name: 'static-skills', version: '0.2.0' },
     { instructions: `Agent Skills served from static files at ${SITE}. Find them with skills/list; each skill:// file is a resource.` });
   catalog.attach(server);
+  // Read-only tools: every client lists tools at startup (Codex aborts on -32601 without them), and clients
+  // that do not speak the skills extension can still find and read the same static files.
+  const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true };
+  const text = t => ({ content: [{ type: 'text', text: t }] });
+  server.registerTool('skills_index', { title: 'List skills', description: 'List every skill on the static site: name, description, files.', annotations: RO },
+    async () => {
+      const t = JSON.parse(new TextDecoder().decode(await get('files.json')));
+      const out = [];
+      for (const { name, kind } of t['']) if (kind === 'directory') {
+        const md = new TextDecoder().decode(await files.read(`${name}/SKILL.md`));
+        const desc = md.match(/^description:\s*(.+)$/m)?.[1] ?? '';
+        const all = []; const walk = d => (t[d] ?? []).forEach(e => e.kind === 'file' ? all.push(`${d}/${e.name}`.slice(name.length + 1)) : walk(`${d}/${e.name}`));
+        walk(name);
+        out.push(`${name}: ${desc}\n  files: ${all.join(', ')}\n  uri: skill://${name}/SKILL.md`);
+      }
+      return text(out.join('\n\n'));
+    });
+  server.registerTool('skills_read', { title: 'Read a skill file', description: 'Read one file of a skill, e.g. skill="thai-green-curry" path="references/paste.md" (default SKILL.md). Follow SKILL.md like a loaded skill.',
+    inputSchema: z.object({ skill: z.string(), path: z.string().optional() }), annotations: RO },
+    async ({ skill, path = 'SKILL.md' }) => text(new TextDecoder().decode(await files.read(`${skill}/${path}`))));
   return server;
 }, { onerror: e => console.error('static-skills:', e.message) });
 process.on('SIGINT', () => { void handle.close(); });

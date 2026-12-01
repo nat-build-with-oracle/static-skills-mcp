@@ -1,0 +1,18 @@
+{
+ "resources": [
+  {
+   "uri": "skill://thai-green-curry/SKILL.md",
+   "name": "SKILL.md",
+   "mimeType": "text/markdown",
+   "size": 796
+  },
+  {
+   "uri": "skill://thai-green-curry/references",
+   "name": "references",
+   "mimeType": "inode/directory"
+  }
+ ],
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

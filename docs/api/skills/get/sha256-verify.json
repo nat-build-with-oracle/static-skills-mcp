@@ -1,0 +1,24 @@
+{
+ "skill": {
+  "uri": "skill://sha256-verify/SKILL.md",
+  "frontmatter": {
+   "name": "sha256-verify",
+   "description": "Verify that skill files fetched from a static host match the sha256 digests in the agent-skills discovery index. Use when the user asks to verify, check integrity, or prove a static skill was not changed."
+  },
+  "resources": [
+   {
+    "uri": "skill://sha256-verify/SKILL.md",
+    "digest": "sha256:500e4138e4880f8b2f79baf0890aaf20738e4926a46aae1e15d44edb56c87188",
+    "size": 668
+   },
+   {
+    "uri": "skill://sha256-verify/scripts/verify.sh",
+    "digest": "sha256:6f74624eaf5cfa13a1a3be8afd28711154d2c423b1a550ec843990031ca03053",
+    "size": 564
+   }
+  ]
+ },
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

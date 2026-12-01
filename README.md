@@ -20,11 +20,34 @@ docs/  (GitHub Pages, GET only)
                             resources/directory/read  (official SDK 2.4, SkillsExtension)
 ```
 
+## Static API: JSON replies without a server
+
+Every MCP answer that depends only on its URI is also a file. A GET returns the same `result` object the MCP server would send, and `test.mjs` checks that they deep-equal.
+
+```
+GET api/index.json                              method -> URL map
+GET api/skills/list.json                        = skills/list
+GET api/skills/get/<name>.json                  = skills/get  (digest + size per file)
+GET api/resources/directory/<path>.json         = resources/directory/read
+GET skills/<path>                               = resources/read (raw bytes; check the digest)
+```
+
+```sh
+curl -s https://nat-build-with-oracle.github.io/static-skills-mcp/api/skills/get/thai-green-curry.json
+```
+
+The files are static, so the "API" is read-only and the same for everyone. That is all a skills server has to be.
+
+## Tools (read-only)
+
+The server also has two tools, `skills_index` and `skills_read`, both with `readOnlyHint`. Every MCP client lists tools at startup: Codex CLI aborted with `-32601 Method not found` when there were none. They also let clients without the skills extension read the same files. `skills_read` refuses any path with `..`.
+
 ## Install in Claude Code
 
 ```sh
 git clone https://github.com/nat-build-with-oracle/static-skills-mcp && cd static-skills-mcp && npm install
 claude mcp add -s user static-skills -- node "$PWD/mcp.mjs"
+codex mcp add static-skills -- node "$PWD/mcp.mjs"          # Codex CLI
 ```
 
 In an interactive session, `/skills` lists `static-skills:hello-static`, `static-skills:sha256-verify` and `static-skills:thai-green-curry`. MCP skills need Claude Code 2.1.331 or later and are not loaded under `claude -p`.

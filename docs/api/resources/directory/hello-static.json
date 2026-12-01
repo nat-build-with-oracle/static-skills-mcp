@@ -1,0 +1,13 @@
+{
+ "resources": [
+  {
+   "uri": "skill://hello-static/SKILL.md",
+   "name": "SKILL.md",
+   "mimeType": "text/markdown",
+   "size": 659
+  }
+ ],
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

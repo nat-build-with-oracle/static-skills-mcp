@@ -1,0 +1,18 @@
+{
+ "resources": [
+  {
+   "uri": "skill://thai-green-curry/references/paste.md",
+   "name": "paste.md",
+   "mimeType": "text/markdown",
+   "size": 372
+  },
+  {
+   "uri": "skill://thai-green-curry/references/sides",
+   "name": "sides",
+   "mimeType": "inode/directory"
+  }
+ ],
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

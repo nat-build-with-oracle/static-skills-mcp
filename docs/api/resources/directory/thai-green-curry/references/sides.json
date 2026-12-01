@@ -1,0 +1,19 @@
+{
+ "resources": [
+  {
+   "uri": "skill://thai-green-curry/references/sides/khanom-jeen.md",
+   "name": "khanom-jeen.md",
+   "mimeType": "text/markdown",
+   "size": 104
+  },
+  {
+   "uri": "skill://thai-green-curry/references/sides/roti.md",
+   "name": "roti.md",
+   "mimeType": "text/markdown",
+   "size": 68
+  }
+ ],
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

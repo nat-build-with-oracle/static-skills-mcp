@@ -1,0 +1,18 @@
+{
+ "resources": [
+  {
+   "uri": "skill://sha256-verify/SKILL.md",
+   "name": "SKILL.md",
+   "mimeType": "text/markdown",
+   "size": 668
+  },
+  {
+   "uri": "skill://sha256-verify/scripts",
+   "name": "scripts",
+   "mimeType": "inode/directory"
+  }
+ ],
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}
