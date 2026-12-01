@@ -9,9 +9,13 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, statSync, 
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
+import { execFileSync } from 'node:child_process';
 const [src = 'skills', out = 'docs'] = process.argv.slice(2);
 const sha = b => 'sha256:' + createHash('sha256').update(b).digest('hex');
-const walk = d => readdirSync(d).sort().flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
+// Membership = what git tracks, never a filesystem walk: an ignored __pycache__/*.pyc would otherwise be published
+// and hashed, and a second machine or CI would build a different index from the same commit (arra-oracle-skills-cli#551).
+const tracked = new Set(execFileSync('git', ['ls-files', '-z', '--', src], { encoding: 'utf8' }).split('\0').filter(Boolean));
+const walk = d => readdirSync(d).sort().flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : tracked.has(p) ? [p] : []; });
 const front = md => Object.fromEntries([...(md.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '').matchAll(/^(\w[\w-]*):\s*(.*)$/gm)].map(m => [m[1], m[2].trim()]));
 
 // ustar, fixed metadata (mode 0644/0755, uid/gid 0, mtime 0), sorted paths: same bytes every build
@@ -33,10 +37,10 @@ function tar(files) {
 
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, '.well-known/agent-skills'), { recursive: true });
-cpSync(src, join(out, 'skills'), { recursive: true });
+for (const f of walk(src)) cpSync(f, join(out, 'skills', relative(src, f)));   // tracked files only
 const tree = {};
-for (const f of walk(join(out, 'skills'))) {
-  const parts = relative(join(out, 'skills'), f).split('/');
+for (const f of walk(src)) {
+  const parts = relative(src, f).split('/');
   for (let i = 0; i < parts.length; i++) {
     const dir = parts.slice(0, i).join('/'); (tree[dir] ??= {})[parts[i]] = i === parts.length - 1 ? 'file' : 'directory';
   }
@@ -53,7 +57,9 @@ for (const name of readdirSync(src).sort()) {
   if (files.length === 1) {
     index.skills.push({ name, type: 'skill-md', description: fm.description, url: `../../skills/${name}/SKILL.md`, digest: sha(md) });
   } else {
-    const gz = tar(files.map(f => [relative(dir, f), readFileSync(f), (statSync(f).mode & 0o111) !== 0]));
+    // SKILL.md first on purpose: code-unit order would put e.g. HOSTS.md ahead of it (arra-oracle-skills-cli#551)
+    const ordered = [...files].sort((a, b) => (relative(dir, a) === 'SKILL.md' ? -1 : relative(dir, b) === 'SKILL.md' ? 1 : 0));
+    const gz = tar(ordered.map(f => [relative(dir, f), readFileSync(f), (statSync(f).mode & 0o111) !== 0]));
     writeFileSync(join(out, '.well-known/agent-skills', `${name}.tar.gz`), gz);
     index.skills.push({ name, type: 'archive', description: fm.description, url: `${name}.tar.gz`, digest: sha(gz) });
   }
