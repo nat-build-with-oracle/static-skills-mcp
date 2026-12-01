@@ -102,3 +102,27 @@ put('index.json', {
   ...cache,
 });
 console.log(`static api: ${entries.length} skills/get, ${Object.keys(tree).filter(Boolean).length} directory reads -> ${out}/api/`);
+
+// claude.ai: Settings > Capabilities > Skills > Upload takes a zip with the skill folder at its root.
+// Stored (no compression), fixed 1980-01-01 timestamps, sorted: same bytes every build.
+{
+  const crcT = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = b => { let c = 0xffffffff; for (const x of b) c = crcT[(c ^ x) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; };
+  const zip = files => {
+    const parts = [], central = []; let off = 0;
+    for (const [name, data] of files) {
+      const n = Buffer.from(name), c = crc(data);
+      const h = Buffer.alloc(30); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(0x0800, 6); h.writeUInt16LE(0, 8);
+      h.writeUInt16LE(0, 10); h.writeUInt16LE(0x21, 12); h.writeUInt32LE(c, 14); h.writeUInt32LE(data.length, 18); h.writeUInt32LE(data.length, 22); h.writeUInt16LE(n.length, 26);
+      const ce = Buffer.alloc(46); ce.writeUInt32LE(0x02014b50, 0); ce.writeUInt16LE(20, 4); ce.writeUInt16LE(20, 6); ce.writeUInt16LE(0x0800, 8);
+      ce.writeUInt16LE(0, 12); ce.writeUInt16LE(0x21, 14); ce.writeUInt32LE(c, 16); ce.writeUInt32LE(data.length, 20); ce.writeUInt32LE(data.length, 24); ce.writeUInt16LE(n.length, 28); ce.writeUInt32LE(off, 42);
+      parts.push(h, n, data); central.push(ce, n); off += 30 + n.length + data.length;
+    }
+    const cd = Buffer.concat(central), end = Buffer.alloc(22);
+    end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(files.length, 8); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(cd.length, 12); end.writeUInt32LE(off, 16);
+    return Buffer.concat([...parts, cd, end]);
+  };
+  mkdirSync(join(out, 'claude-ai'), { recursive: true });
+  for (const r of rows) writeFileSync(join(out, 'claude-ai', `${r.name}.zip`), zip(r.files.map(f => [`${r.name}/${f}`, readFileSync(join(src, r.name, f))])));
+  console.log(`claude.ai upload zips: ${rows.map(r => `claude-ai/${r.name}.zip`).join(', ')}`);
+}

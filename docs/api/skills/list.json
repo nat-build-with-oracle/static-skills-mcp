@@ -34,6 +34,20 @@
    ]
   },
   {
+   "uri": "skill://static-mcp/SKILL.md",
+   "frontmatter": {
+    "name": "static-mcp",
+    "description": "Use the static-skills MCP server from claude.ai without a connector. It reads the precomputed MCP replies (skills/list, skills/get, resources/directory/read) as JSON files on GitHub Pages over HTTP GET, then loads and follows a skill. Use when the user says \"static mcp\", \"load static skills\", \"use the skills on Pages\", or asks for a skill that lives on nat-build-with-oracle.github.io/static-skills-mcp."
+   },
+   "resources": [
+    {
+     "uri": "skill://static-mcp/SKILL.md",
+     "digest": "sha256:b49a5c284e9f70b85b9c9af0e185025d18bce965abcdfac0234c770108421771",
+     "size": 2039
+    }
+   ]
+  },
+  {
    "uri": "skill://thai-green-curry/SKILL.md",
    "frontmatter": {
     "name": "thai-green-curry",

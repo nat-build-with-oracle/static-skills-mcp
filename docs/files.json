@@ -9,6 +9,10 @@
    "kind": "directory"
   },
   {
+   "name": "static-mcp",
+   "kind": "directory"
+  },
+  {
    "name": "thai-green-curry",
    "kind": "directory"
   }
@@ -32,6 +36,12 @@
  "sha256-verify/scripts": [
   {
    "name": "verify.sh",
+   "kind": "file"
+  }
+ ],
+ "static-mcp": [
+  {
+   "name": "SKILL.md",
    "kind": "file"
   }
  ],

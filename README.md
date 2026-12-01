@@ -42,6 +42,12 @@ The files are static, so the "API" is read-only and the same for everyone. That 
 
 The server also has two tools, `skills_index` and `skills_read`, both with `readOnlyHint`. Every MCP client lists tools at startup: Codex CLI aborted with `-32601 Method not found` when there were none. They also let clients without the skills extension read the same files. `skills_read` refuses any path with `..`.
 
+## claude.ai: the `static-mcp` skill
+
+claude.ai cannot add a static site as an MCP connector, because a connector needs POST. The skill `skills/static-mcp` makes Claude the MCP client instead. It reads the static API over GET (`api/index.json` -> `skills/list.json` -> `skills/get/<name>.json` -> the files), then loads and follows the skill that fits the task.
+
+Install: download `https://nat-build-with-oracle.github.io/static-skills-mcp/claude-ai/static-mcp.zip`, then upload it in claude.ai under Settings > Capabilities > Skills. Every skill has its own zip in `claude-ai/`, built byte-identical every time.
+
 ## Install in Claude Code
 
 ```sh

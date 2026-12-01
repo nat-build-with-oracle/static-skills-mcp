@@ -1,0 +1,13 @@
+{
+ "resources": [
+  {
+   "uri": "skill://static-mcp/SKILL.md",
+   "name": "SKILL.md",
+   "mimeType": "text/markdown",
+   "size": 2039
+  }
+ ],
+ "ttlMs": 300000,
+ "cacheScope": "public",
+ "resultType": "complete"
+}

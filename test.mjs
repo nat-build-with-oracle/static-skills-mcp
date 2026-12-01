@@ -3,7 +3,7 @@
 // SKILL.md frontmatter vs the entry, directory reads, errors, cache hints; then the GET-only discovery index.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
 const SITE = process.argv[2] ?? 'docs';
@@ -28,7 +28,8 @@ try {
 
   const l = (await rpc('skills/list')).result;
   assert.equal(l.resultType, 'complete'); assert.equal(l.ttlMs, 300000); assert.equal(l.cacheScope, 'public');
-  assert.equal(l.skills.length, 3); ok(`skills/list: ${l.skills.map(s => s.frontmatter.name).join(', ')}; ttlMs ${l.ttlMs} ${l.cacheScope}`);
+  assert.equal(l.skills.length, readdirSync(new URL('./skills', import.meta.url)).length);  // one per skills/ folder
+  ok(`skills/list: ${l.skills.map(s => s.frontmatter.name).join(', ')}; ttlMs ${l.ttlMs} ${l.cacheScope}`);
 
   let n = 0, bytes = 0;
   for (const s of l.skills) {
@@ -56,7 +57,7 @@ try {
   const getJ = async path => JSON.parse(remote ? await (await fetch(new URL(path, base))).text() : readFileSync(base + path, 'utf8'));
   assert.deepEqual(await getJ('api/skills/list.json'), strip(l)); let napi = 1;
   for (const s of l.skills) { const nm = s.frontmatter.name; assert.deepEqual(await getJ(`api/skills/get/${nm}.json`), strip((await rpc('skills/get', { uri: s.uri })).result)); napi++; }
-  for (const d of ['thai-green-curry', 'thai-green-curry/references', 'thai-green-curry/references/sides', 'sha256-verify/scripts', 'hello-static']) {
+  for (const d of ['thai-green-curry', 'thai-green-curry/references', 'thai-green-curry/references/sides', 'sha256-verify/scripts', 'hello-static', 'static-mcp']) {
     assert.deepEqual(await getJ(`api/resources/directory/${d}.json`), strip((await rpc('resources/directory/read', { uri: `skill://${d}` })).result), d); napi++; }
   ok(`static api: ${napi} JSON files under api/ deep-equal the result objects the MCP server returns`);
 
